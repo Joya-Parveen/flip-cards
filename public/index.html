@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#ff2d55"><title>Flip Cards – Play Online Multiplayer</title>
+<meta name="description" content="Free two-sided multiplayer card game. Play with friends in private rooms, random matches or against bots. No download.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#14121c;--bg2:#2a1330;--ink:#f6f3fa;--panel:#211d30;--felt:#1d1a2b;--muted:#a9a2bd;--acc:#ff2d55}
+:root[data-side=d]{--bg:#0e0a1a;--bg2:#2a1450;--panel:#1f1736;--felt:#1a1236;--acc:#a259ff}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(circle at 50% 0,var(--bg2),var(--bg) 70%);color:var(--ink);font-family:Fredoka,"Trebuchet MS",system-ui,sans-serif;display:flex;flex-direction:column;transition:background .5s}
+.screen{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;overflow:auto}
+.logo{font-size:clamp(2.6rem,10vw,4.4rem);font-weight:700;margin:0;letter-spacing:.02em;display:flex;gap:10px;align-items:center}
+.logo i{font-style:normal;background:var(--acc);color:#fff;border-radius:14px;padding:0 14px;transform:rotate(-6deg)}
+.tag{color:var(--muted);margin:0;max-width:360px}
+.feats{list-style:none;padding:0;margin:4px 0;display:grid;gap:8px;max-width:380px;text-align:left}
+.feats li{background:var(--panel);border-radius:14px;padding:10px 14px;font-size:.95rem}
+.feats b{color:var(--acc)}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:999px;padding:12px 26px;font:inherit;font-weight:700;font-size:1.05rem;cursor:pointer;min-width:220px;box-shadow:0 6px 18px rgba(255,45,85,.3)}
+.btn.ghost{background:var(--panel);color:var(--ink);box-shadow:none}
+.btn.sm{min-width:0;padding:6px 16px;font-size:.9rem}
+.btn:focus-visible,.card:focus-visible{outline:3px solid #fff}
+.field{background:var(--panel);border:2px solid transparent;border-radius:14px;padding:12px 16px;font:inherit;color:var(--ink);width:min(320px,100%);text-align:center}
+.field:focus{border-color:var(--acc);outline:0}
+.pill{display:inline-block;background:var(--panel);border-radius:999px;padding:6px 14px;margin:3px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#game{flex:1;display:flex;flex-direction:column;min-height:0}
+#top{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;gap:8px}
+.side{font-size:.9rem;color:var(--muted)}
+#score{text-align:center;font-size:.8rem;color:var(--muted);padding:0 12px}
+#opps{display:flex;gap:10px;justify-content:center;padding:6px 12px;flex-wrap:wrap}
+.opp{background:var(--panel);border-radius:14px;padding:6px 12px;min-width:74px;text-align:center;border:2px solid transparent;transition:.2s;display:flex;flex-direction:column;align-items:center}
+.opp i{font-style:normal;background:var(--acc);color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700}
+.opp.act{border-color:var(--acc);box-shadow:0 0 14px var(--acc)}
+.opp b{font-size:1.2rem}.opp small{color:var(--muted)}
+#table{flex:1;display:flex;align-items:center;justify-content:center;gap:26px;background:var(--felt);margin:8px 12px;border-radius:28px;flex-wrap:wrap;padding:10px;min-height:190px;position:relative;border:2px solid rgba(255,255,255,.06)}
+.card{width:78px;height:116px;border-radius:12px;background:var(--cb,#222);color:#fff;display:flex;align-items:center;justify-content:center;position:relative;font-weight:700;font-size:1.9rem;border:4px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.45);flex:none;user-select:none;text-shadow:0 1px 2px rgba(0,0,0,.4);font-family:inherit}
+.card.wild{background:conic-gradient(#e53935 0 25%,#d9a300 0 50%,#2e9d4f 0 75%,#1e6fd9 0)}
+.card.wild.dk{background:conic-gradient(#e83e8c 0 25%,#12a4a4 0 50%,#f57c1f 0 75%,#7b3fc4 0)}
+.card .c{position:absolute;top:3px;left:6px;font-size:.8rem}
+.card .m{font-size:1.5rem;background:rgba(0,0,0,.25);border-radius:50%;min-width:48px;height:48px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.card.back{background:#2b2b2b;font-size:.9rem;flex-direction:column;gap:4px;cursor:pointer}
+.card.back span{font-size:1.2rem;color:var(--acc)}
+#hand{display:flex;gap:8px;overflow-x:auto;padding:16px 16px 12px;min-height:150px;align-items:flex-end}
+#hand .card{transition:transform .15s;cursor:pointer}
+#hand .card:not(.ok){opacity:.45;cursor:default}
+#hand .card.ok{transform:translateY(-8px)}
+#hand .card.ok:hover,#hand .card.ok:focus-visible{transform:translateY(-18px)}
+#bar{display:flex;gap:12px;align-items:center;justify-content:center;padding:0 12px 6px;flex-wrap:wrap}
+#msg{min-height:1.4em;text-align:center}
+.chip{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.9rem}
+.sw{width:26px;height:26px;border-radius:50%;border:3px solid #fff;display:inline-block}
+#arrow{font-size:1.8rem;color:var(--acc)}
+#emo{position:absolute;right:10px;bottom:10px}
+#emo button{background:var(--panel);border:0;border-radius:50%;width:40px;height:40px;font-size:1.3rem;cursor:pointer;color:inherit}
+#emoRow{position:absolute;right:10px;bottom:56px;background:var(--panel);border-radius:999px;padding:6px 10px;display:flex;gap:4px}
+#emoRow button{font-size:1.4rem;background:none;border:0;cursor:pointer}
+#bub{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);background:var(--acc);color:#fff;border-radius:999px;padding:4px 14px;font-weight:600}
+.ovl{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:5;padding:16px}
+.ovl.on{display:flex}
+.box{background:var(--panel);color:var(--ink);border-radius:22px;padding:24px;text-align:center;max-width:min(92vw,420px);max-height:86vh;overflow:auto}
+.box h2{margin:0 0 12px}.box p{margin:0 0 14px}.box .btn{margin:4px;min-width:130px}
+#cols{display:grid;grid-template-columns:repeat(2,100px);gap:10px;justify-content:center}
+#cols button{height:56px;border-radius:14px;border:3px solid #fff;cursor:pointer;color:#fff;font:700 .95rem Fredoka,sans-serif}
+.rules{text-align:left;font-size:.9rem;line-height:1.45;padding-left:18px;margin:0 0 12px}
+#lp{display:flex;flex-wrap:wrap;justify-content:center}#rid{font-size:2rem;letter-spacing:.2em;font-weight:700;color:var(--acc)}#net,#err{font-size:.85rem;color:var(--muted);margin:0;min-height:1.2em}#err{color:var(--acc)}select.field{appearance:auto}#toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--acc);color:#fff;padding:8px 18px;border-radius:999px;z-index:9;font-weight:600}.share{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}</style>
+</head><body>
+<section class="screen" id="home">
+  <p class="tag">Players online <b id="online">0</b></p>
+  <h1 class="logo"><i>FLIP</i> Cards</h1>
+  <p class="tag">The two-sided multiplayer card game. Flip the table, switch sides, empty your hand.</p>
+  <ul class="feats"><li>🔄 <b>Flip</b> – every card has a Light and a Dark side</li><li>💥 <b>Draw 5</b> – the dark side hits much harder</li><li>⚔️ <b>Challenge</b> – catch bluffed Wild Draw cards</li><li>🏆 <b>500 points</b> – win rounds to win the match</li></ul>
+  <input class="field" id="nm" maxlength="12" placeholder="Your name" aria-label="Your name">
+  <button class="btn" id="bFriends">Play with Friends</button>
+  <button class="btn" id="bRandom">Play with Random</button>
+  <button class="btn" id="bComp">Play vs Computer</button>
+  <button class="btn ghost rb">Rule Book</button>
+</section>
+<section class="screen" id="friends" hidden>
+  <h1 class="logo" style="font-size:2rem">Play with Friends</h1>
+  <button class="btn" id="create">Create Room</button>
+  <input class="field" id="jid" inputmode="numeric" maxlength="5" placeholder="Room ID" aria-label="Room ID">
+  <button class="btn ghost" id="join">Join Room</button>
+  <button class="btn ghost sm" data-go="home">Exit</button>
+</section>
+<section class="screen" id="random" hidden>
+  <h1 class="logo" style="font-size:2rem">Random Match</h1>
+  <select class="field" id="sz" aria-label="Game size"><option value="0">⚡ Flexible (2–6 players)</option><option value="2">1v1 – 2 players</option><option value="3">3 players</option><option value="4">4 players</option><option value="5">5 players</option><option value="6">Full lobby – 6 players</option></select>
+  <button class="btn" id="search">Search for Players</button>
+  <button class="btn ghost sm" data-go="home">Back</button><p class="tag">Starts 30 seconds after the first player joins. A bot fills an empty seat.</p>
+</section>
+<section class="screen" id="lobby" hidden>
+  <h1 class="logo" style="font-size:2rem" id="lt">Room</h1>
+  <div>Room ID</div><div id="rid"></div>
+  <div id="cdw" class="tag" hidden>Game starts in <b id="cd">30</b> seconds</div>
+  <h2 style="margin:0;font-size:1.1rem">Players <span id="pc"></span></h2><div id="lp"></div>
+  <div class="row"><button class="btn ghost sm" id="addBot">🤖 Add Bot</button></div>
+  <div class="share" id="share"><button class="btn ghost sm" id="wa">WhatsApp</button><button class="btn ghost sm" id="tg">Telegram</button><button class="btn ghost sm" id="copy">Copy Link</button></div>
+  <button class="btn" id="start">Start Game</button><small class="tag" id="wait" hidden>Waiting for the host to start…</small>
+  <div class="row"><button class="btn ghost sm rb">Rule Book</button><button class="btn ghost sm exit">Exit</button></div>
+</section>
+<main id="game" hidden>
+  <div id="top"><button class="btn ghost sm exit">Exit</button><span class="side" id="sideLbl"></span><button class="btn ghost sm rb">Rules</button></div>
+  <div id="score"></div><div id="opps"></div>
+  <div id="table">
+    <button class="card back" id="drawPile" aria-label="Draw a card">FLIP<span id="dc"></span></button>
+    <div id="disc"></div>
+    <div class="chip"><span id="arrow"></span><span class="sw" id="sw"></span><span id="cn"></span></div>
+    <div id="emo"><button id="emoBtn" aria-label="React with emoji">😊</button></div><div id="emoRow" hidden></div><div id="bub" hidden></div>
+  </div>
+  <div id="bar"><div id="msg"></div><button class="btn sm" id="pass" hidden>Pass</button><button class="btn sm" id="uno" hidden>UNO!</button></div>
+  <div id="hand"></div>
+</main>
+<div class="ovl" id="ovl"><div class="box" id="box"></div></div>
+<div class="ovl" id="rules"><div class="box"><h2>📖 Rule Book</h2><ul class="rules">
+<li><b>Match</b> the top card by colour, number or symbol. No match? Draw one, play it if you can, or pass.</li>
+<li><b>Flip</b> turns every card to the other side. Light: red, yellow, green, blue. Dark: pink, teal, orange, purple.</li>
+<li><b>Light:</b> Draw One, Skip, Reverse, Wild, Wild Draw Two.</li>
+<li><b>Dark:</b> Draw Five, Skip Everyone, Reverse, Wild, Wild Draw Color (next player draws until your colour).</li>
+<li><b>Challenge</b> a Wild Draw if you think the player had a matching colour.</li>
+<li><b>UNO!</b> Press it at one card, or risk drawing 2.</li>
+<li><b>Scoring:</b> the winner collects points for cards left in other hands. First to 500 wins.</li></ul><button class="btn" id="rclose">Got it</button></div></div>
+<div id="toast" hidden></div>
+<script>
+const COL={l:['red','yellow','green','blue'],d:['pink','teal','orange','purple']};
+const HEX={red:'#e53935',yellow:'#d9a300',green:'#2e9d4f',blue:'#1e6fd9',pink:'#e83e8c',teal:'#12a4a4',orange:'#f57c1f',purple:'#7b3fc4',w:'#222'};
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let pid;try{pid=localStorage.flipPid}catch(e){}
+if(!pid){pid=Array.from({length:16},()=>'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random()*36)]).join('');try{localStorage.flipPid=pid}catch(e){}}
+let S=null,winShown=false,chalShown=false;
+try{$('nm').value=localStorage.flipName||''}catch(e){}
+const myName=()=>{const n=$('nm').value.trim().slice(0,12)||'Player';try{localStorage.flipName=n}catch(e){}return n};
+function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(window.tt);window.tt=setTimeout(()=>e.hidden=true,2500)}
+async function api(type,extra={}){
+  try{const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({pid,type},extra))});
+    const j=await r.json();if(j.error)throw new Error(j.error);return j}
+  catch(e){toast(e.message||'Network error');throw e}
+}
+function connect(){
+  const es=new EventSource('/events?pid='+pid);
+  es.onmessage=m=>{const d=JSON.parse(m.data);
+    if(d.t==='state'){S=d.v;ui()}
+    else if(d.t==='online')$('online').textContent=d.n;
+    else if(d.t==='emo'&&S){const u=$('bub');u.textContent=(S.players[d.p]?S.players[d.p].name:'')+' '+d.e;u.hidden=false;clearTimeout(window.eb);window.eb=setTimeout(()=>u.hidden=true,2000)}};
+}
+const show=id=>['home','friends','random','lobby','game'].forEach(x=>$(x).hidden=x!==id);
+function ui(){
+  if(!S){winShown=false;chalShown=false;$('ovl').classList.remove('on');if(!['friends','random'].includes(cur()))show('home');return}
+  if(S.phase==='lobby')lobby();else game();
+}
+const cur=()=>['home','friends','random','lobby','game'].find(x=>!$(x).hidden);
+function lobby(){
+  show('lobby');
+  $('lt').textContent=S.vs?'vs Computer':S.rand?'Random Match':'Room';
+  $('rid').textContent=S.id;$('pc').textContent=S.players.length+'/'+S.max;
+  $('lp').innerHTML=S.players.map(p=>'<span class="pill">'+(p.bot?'🤖 ':p.host?'👑 ':'🙂 ')+esc(p.name)+'</span>').join('');
+  $('addBot').hidden=!S.host||S.players.length>=S.max;
+  $('start').hidden=!S.host;$('wait').hidden=S.host;
+  $('cdw').hidden=!S.rand;$('cd').textContent=S.left;$('share').hidden=S.vs;
+}
+function label(f,s){switch(f.v){case 'D':return s==='l'?'+1':'+5';case 'R':return '⇄';case 'S':return s==='l'?'⊘':'⊘ all';case 'F':return '⟲';case 'W':return 'W';case 'WD':return s==='l'?'+2':'+C';default:return f.v}}
+function cardEl(f,s,tag='div'){const e=document.createElement(tag);e.className='card'+(f.c==='w'?' wild':'')+(s==='d'?' dk':'');e.style.setProperty('--cb',HEX[f.c]);const L=label(f,s);e.innerHTML='<span class="c">'+L+'</span><span class="m">'+L+'</span>';return e}
+function game(){
+  show('game');const g=S.game,N=S.players.length;if(!g)return;
+  document.documentElement.dataset.side=g.side;
+  $('sideLbl').textContent=g.side==='l'?'Light side':'Dark side';
+  $('score').textContent='First to 500: '+S.players.map((p,i)=>p.name+' '+g.scores[i]).join(' · ');
+  let o='';for(let k=1;k<N;k++){const i=(S.me+k)%N,p=S.players[i];o+='<div class="opp'+(g.cur===i&&!g.over?' act':'')+'"><i>'+esc(p.name[0]||'?')+'</i><small>'+esc(p.name)+'</small><b>'+p.n+'</b></div>'}
+  $('opps').innerHTML=o;
+  $('dc').textContent=g.deck;
+  $('disc').replaceChildren(cardEl(g.top,g.side));
+  $('sw').style.background=g.color?HEX[g.color]:'conic-gradient(#e53935,#2e9d4f,#1e6fd9,#f2b705,#e53935)';
+  $('cn').textContent=g.color||'any';$('arrow').textContent=g.dir===1?'↻':'↺';
+  const mine=g.cur===S.me&&!g.over&&!g.chal;
+  $('msg').textContent=g.msg+(mine?'  Your turn.':'');
+  const h=$('hand');h.replaceChildren();
+  g.hand.forEach((c,i)=>{const e=cardEl(c,g.side,'button');if(mine&&c.ok)e.classList.add('ok');e.setAttribute('aria-label',c.c+' '+label(c,g.side));e.onclick=()=>play(i,c);h.appendChild(e)});
+  $('pass').hidden=!(mine&&g.drew);$('uno').hidden=!g.pend;
+  if(g.over)win(g);else if(winShown){winShown=false;$('ovl').classList.remove('on')}
+  if(g.chal&&!g.chal.wait&&!chalShown&&!$('ovl').classList.contains('on'))chal(g.chal);
+  if(!g.chal)chalShown=false;
+}
+function play(i,c){
+  const g=S.game;if(g.cur!==S.me||g.over||g.chal)return;
+  if(!c.ok){toast('That card does not match. Try another or draw.');return}
+  if(c.c==='w')pickColor(col=>api('play',{i,color:col}).catch(()=>{}));else api('play',{i}).catch(()=>{});
+}
+function pickColor(cb){
+  $('box').innerHTML='<h2>Choose a colour</h2><div id="cols"></div>';
+  COL[S.game.side].forEach(c=>{const b=document.createElement('button');b.textContent=c;b.style.background=HEX[c];b.onclick=()=>{$('ovl').classList.remove('on');cb(c)};$('cols').appendChild(b)});
+  $('ovl').classList.add('on');
+}
+function chal(c){
+  chalShown=true;
+  $('box').innerHTML='<h2>'+esc(S.players[c.p].name)+' played '+(c.s==='l'?'Wild Draw Two':'Wild Draw Color')+'</h2><p>Colour is '+c.col+'. Challenge it? If you are wrong you draw extra cards.</p><button class="btn" id="ch">Challenge</button><button class="btn" id="ac">Accept</button>';
+  $('ovl').classList.add('on');
+  $('ch').onclick=()=>{$('ovl').classList.remove('on');api('challenge',{yes:true}).catch(()=>{})};
+  $('ac').onclick=()=>{$('ovl').classList.remove('on');api('challenge',{yes:false}).catch(()=>{})};
+}
+function win(g){
+  if(winShown)return;winShown=true;const w=g.winner,done=g.scores[w]>=500,me=w===S.me;
+  $('box').innerHTML='<h2>🏆 '+(me?'You win the round!':esc(S.players[w].name)+' wins the round')+'</h2><p>+'+g.pts+' points. '+S.players.map((p,i)=>esc(p.name)+' '+g.scores[i]).join(', ')+'.</p>'+(done?'<p><b>'+(me?'You win':esc(S.players[w].name)+' wins')+' the match!</b></p>':'')+(S.host?'<button class="btn" id="again">'+(done?'New match':'Next round')+'</button>':'<p>Waiting for the host…</p>')+'<button class="btn ghost exit">Exit</button>';
+  $('ovl').classList.add('on');bindExit();
+  if(S.host)$('again').onclick=()=>{winShown=false;$('ovl').classList.remove('on');api('next').catch(()=>{})};
+}
+/* buttons */
+$('drawPile').onclick=()=>{if(S&&S.game)api('draw').catch(()=>{})};
+$('pass').onclick=()=>api('pass').catch(()=>{});
+$('uno').onclick=()=>api('uno').catch(()=>{});
+$('bComp').onclick=()=>api('create',{name:myName(),vs:true}).catch(()=>{});
+$('bFriends').onclick=()=>show('friends');
+$('bRandom').onclick=()=>show('random');
+$('create').onclick=()=>api('create',{name:myName()}).catch(()=>{});
+$('join').onclick=()=>api('join',{name:myName(),room:$('jid').value.trim()}).catch(()=>{});
+$('search').onclick=()=>api('search',{name:myName(),size:$('sz').value}).catch(()=>{});
+$('addBot').onclick=()=>api('addBot').catch(()=>{});
+$('start').onclick=()=>api('start').catch(()=>{});
+const link=()=>location.origin+'/?room='+S.id,txt=()=>'Join my Flip Cards game! Room ID '+S.id+' ';
+$('wa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(txt()+link()),'_blank');
+$('tg').onclick=()=>window.open('https://t.me/share/url?url='+encodeURIComponent(link())+'&text='+encodeURIComponent(txt()),'_blank');
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(link());toast('Invite link copied')}catch(e){toast('Room ID: '+S.id)}};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
+function bindExit(){document.querySelectorAll('.exit').forEach(b=>b.onclick=()=>{api('leave').catch(()=>{});winShown=false;$('ovl').classList.remove('on');S=null;show('home')})}
+document.querySelectorAll('.rb').forEach(b=>b.onclick=()=>$('rules').classList.add('on'));
+$('rclose').onclick=()=>$('rules').classList.remove('on');
+['👍','😂','😮','😡','🔥'].forEach(e=>{const b=document.createElement('button');b.textContent=e;b.onclick=()=>{$('emoRow').hidden=true;api('emoji',{e}).catch(()=>{})};$('emoRow').appendChild(b)});
+$('emoBtn').onclick=()=>$('emoRow').hidden=!$('emoRow').hidden;
+const q=new URLSearchParams(location.search).get('room');
+if(q){$('jid').value=q.replace(/\D/g,'').slice(0,5);show('friends')}
+bindExit();connect();
+</script></body></html>

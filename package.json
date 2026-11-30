@@ -1,0 +1,9 @@
+{
+  "name": "flip-cards-online",
+  "version": "1.0.0",
+  "description": "Two-sided multiplayer card game (rooms, random match, bots). Zero dependencies.",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}
