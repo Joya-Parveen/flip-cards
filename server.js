@@ -108,7 +108,8 @@ function view(r, pid) {
   const pi = r.players.findIndex(p => p.pid === pid), G = r.G;
   const v = { id: r.id, phase: r.phase, max: r.max, rand: !!r.rand, vs: !!r.vs, me: pi, host: r.host === pid,
     left: r.rand ? Math.max(0, Math.ceil((r.deadline - Date.now()) / 1000)) : 0,
-    players: r.players.map((p, i) => ({ name: p.name, bot: !!p.bot, host: p.pid === r.host, n: G ? G.hands[i].length : 0 })) };
+    players: r.players.map((p, i) => { const o = { name: p.name, bot: !!p.bot, host: p.pid === r.host, n: G ? G.hands[i].length : 0 };
+      if (G && r.phase === 'play' && i !== pi) { const k = G.side === 'l' ? 'd' : 'l'; o.b = G.hands[i].map(c => ({ c: c[k].c, v: c[k].v })); } return o; }) };
   if (r.phase === 'play' && G) {
     v.game = { side: G.side, dir: G.dir, cur: G.cur, color: G.color, top: top(G)[G.side], deck: G.deck.length,
       hand: pi >= 0 ? G.hands[pi].map(c => ({ c: c[G.side].c, v: c[G.side].v, ok: ok(G, c) })) : [],
@@ -129,7 +130,7 @@ function startRoom(r) {
   if (r.players.length < 2) addBot(r);
   r.phase = 'play'; newRound(r, true);
 }
-function addBot(r) { const k = r.players.filter(p => p.bot).length; r.players.push({ pid: null, name: BOTS[k % 6], bot: true }); }
+function addBot(r) { let k = 1; while (r.players.some(p => p.name === 'Bot ' + k)) k++; r.players.push({ pid: null, name: 'Bot ' + k, bot: true }); }
 function dropPlayer(pid) {
   const r = rooms.get(who.get(pid)); who.delete(pid); if (!r) return;
   const i = r.players.findIndex(p => p.pid === pid); if (i < 0) return;
@@ -172,6 +173,7 @@ function handle(pid, b) {
   switch (t) {
     case 'leave': dropPlayer(pid); return send(pid, { t: 'state', v: null });
     case 'addBot': if (host && r.phase === 'lobby' && r.players.length < r.max) { addBot(r); pushRoom(r); } return;
+    case 'removeBot': if (host && r.phase === 'lobby' && r.players[b.i] && r.players[b.i].bot) { r.players.splice(b.i, 1); pushRoom(r); } return;
     case 'start': if (!host || r.phase !== 'lobby') return; if (r.players.length < 2 && !r.vs) throw new Error('You need at least 2 players'); return startRoom(r);
     case 'emoji': r.players.forEach(p => !p.bot && send(p.pid, { t: 'emo', p: pi, e: String(b.e).slice(0, 4) })); return;
   }
