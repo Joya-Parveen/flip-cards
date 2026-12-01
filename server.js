@@ -113,6 +113,8 @@ function view(r, pid) {
   if (r.phase === 'play' && G) {
     v.game = { side: G.side, dir: G.dir, cur: G.cur, color: G.color, top: top(G)[G.side], deck: G.deck.length,
       hand: pi >= 0 ? G.hands[pi].map(c => ({ c: c[G.side].c, v: c[G.side].v, ok: ok(G, c) })) : [],
+      pile: G.deck.length ? { c: G.deck[G.deck.length - 1][G.side === 'l' ? 'd' : 'l'].c, v: G.deck[G.deck.length - 1][G.side === 'l' ? 'd' : 'l'].v } : null,
+      under: G.disc.slice(-4, -1).map(c => ({ c: c[G.side].c, v: c[G.side].v })),
       drew: G.drew, pend: G.pend === pi, over: G.over, winner: G.winner, pts: G.pts, scores: G.scores, msg: G.msg,
       chal: G.chal ? (G.chal.v === pi ? { p: G.chal.p, s: G.chal.s, col: G.chal.col } : { wait: true }) : null };
   }
