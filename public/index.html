@@ -123,7 +123,7 @@ body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(
 </style></head><body>
 <button class="iconbtn" id="mute" aria-label="Sound on or off">🔊</button>
 <section class="screen" id="home">
-  <h1 class="title">FLIP <span>CARDS</span></h1>
+  <h1 class="title">UNO <span>FLIP</span></h1>
   <p class="onl"><i></i><b id="online">0</b> players online</p>
   <div class="panel">
     <div class="lbl">Your name</div>
@@ -232,7 +232,7 @@ function card(f,s){
   const e=document.createElement('div'),w=f.c==='w',m=sym(f,s),big=/^\+|^\d/.test(m)||m.startsWith('<svg');
   e.className='uc'+(s==='d'?' dk':'')+(w?' wild':'');e.style.setProperty('--cc',w&&s==='d'?'#e9e8f0':HEX[f.c]);
   const cr=w&&f.v==='W'?'<span class="qd"></span>':m;
-  e.innerHTML='<div class="ov"></div><div class="mid">'+m+'</div><span class="cr a">'+cr+'</span><span class="cr b">'+cr+'</span><span class="lg">FLIP!</span>';
+  e.innerHTML='<div class="ov"></div><div class="mid">'+m+'</div><span class="cr a">'+cr+'</span><span class="cr b">'+cr+'</span>';
   e.dataset.k=f.c+f.v;return e;
 }
 function back(){const e=document.createElement('div');e.className='uc back';e.innerHTML='<div class="ov"></div><div class="mid">FLIP</div>';return e}

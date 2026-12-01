@@ -229,7 +229,7 @@ http.createServer((req, res) => {
   if (u.pathname === '/health') { res.end('ok'); return; }
   const file = path.join(__dirname, 'public', path.normalize(u.pathname).replace(/^(\.\.[\/\\])+/, ''));
   const f = fs.existsSync(file) && fs.statSync(file).isFile() ? file : path.join(__dirname, 'public', 'index.html');
-  res.writeHead(200, { 'Content-Type': mime[path.extname(f)] || 'application/octet-stream' });
+  res.writeHead(200, { 'Content-Type': mime[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
   fs.createReadStream(f).pipe(res);
 }).listen(PORT, () => console.log('Flip Cards running on http://localhost:' + PORT));
 
