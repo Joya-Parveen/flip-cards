@@ -139,7 +139,7 @@ body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(
   </div>
 </section>
 <section class="screen" id="lobby" hidden>
-  <h1 class="title">FLIP <span>CARDS</span></h1>
+  <h1 class="title">UNO <span>FLIP</span></h1>
   <div class="panel">
     <div class="roomid"><span class="lbl">Room ID</span><b id="rid"></b><button class="ib" id="copy" aria-label="Copy room ID"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg></button><button class="ib" id="share" aria-label="Share invite"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></button></div>
     <div class="note" id="lnote"></div>
@@ -337,7 +337,7 @@ $('addBot').onclick=()=>go('addBot');
 $('start').onclick=()=>go('start');
 const link=()=>location.origin+'/?room='+S.id;
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(link());toast('Invite link copied')}catch(e){toast('Room ID: '+S.id)}};
-$('share').onclick=async()=>{const d={title:'Flip Cards',text:'Join my Flip Cards game! Room ID '+S.id,url:link()};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(link());toast('Invite link copied')}}catch(e){}};
+$('share').onclick=async()=>{const d={title:'Uno Flip',text:'Join my Uno Flip game! Room ID '+S.id,url:link()};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(link());toast('Invite link copied')}}catch(e){}};
 function bindExit(){document.querySelectorAll('.exit').forEach(b=>b.onclick=()=>{go('leave');winShown=false;prev=null;$('ovl').classList.remove('on');S=null;document.documentElement.dataset.side='l';show('home')})}
 const RB=[
 ['★ Special Rules',[
