@@ -348,7 +348,6 @@ function ghost(from, to, delay) {
 function seatPos(j, n, spec) { const a = (spec ? 90 + 360 * j / n : (n === 1 ? 270 : 200 + 140 * j / (n - 1))) * Math.PI / 180, nw = innerWidth < 640, rx = nw ? 33 : 43; return [50 + rx * Math.cos(a), (spec ? 50 : nw ? 38 : 60) + (spec ? 42 : nw ? 24 : 34) * Math.sin(a)]; }
 function burst(el, col) { if (ST.low || !el) return; const r = rect(el), b = document.createElement('div'); b.className = 'burst'; b.style.cssText = 'left:' + (r.left + r.width / 2) + 'px;top:' + (r.top + r.height / 2) + 'px;--bc:' + col; document.body.appendChild(b); setTimeout(() => b.remove(), 700); }
 function plus(el, tx) { if (ST.low || !el) return; const r = rect(el), d = document.createElement('div'); d.className = 'plus'; d.textContent = tx; d.style.left = (r.left + r.width / 2 - 20) + 'px'; d.style.top = (r.top + r.height / 3) + 'px'; document.body.appendChild(d); setTimeout(() => d.remove(), 1400); }
-function fxMsg(m) { if (/everyone skipped/.test(m)) banner('SKIP ALL', '#7a4aa0'); else if (/skipped/.test(m)) banner('SKIP', '#a82636'); else if (/reversed/.test(m)) banner('REVERSE', '#2d6ccd'); else if (/challenge (won|failed)/.test(m)) banner('CHALLENGE', '#a82636'); }
 function banner(tx, c) { if (ST.low) return; const b = document.createElement('div'); b.className = 'banner'; b.textContent = tx; b.style.setProperty('--bc', c); document.body.appendChild(b); setTimeout(() => b.remove(), 1300); }
 function emoji(p, e) { Snd.play('emoji'); const el = (S && p === S.me) ? $('hand') : document.getElementById('op' + p); if (!el || !S.players[p]) return; const r = rect(el), d = document.createElement('div'); d.className = 'float'; d.innerHTML = e + '<small>' + esc(S.players[p].name) + '</small>'; d.style.left = (r.left + r.width / 2 - 24) + 'px'; d.style.top = (r.top + (p === S.me ? 0 : r.height)) + 'px'; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); }
 function confetti() {
@@ -357,9 +356,11 @@ function confetti() {
   let n = 0; (function f() { c.clearRect(0, 0, cv.width, cv.height); ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.a += .12; c.save(); c.translate(p.x, p.y); c.rotate(p.a); c.fillStyle = p.c; c.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); c.restore(); }); if (++n < 220) requestAnimationFrame(f); else c.clearRect(0, 0, cv.width, cv.height); })();
 }
 function oppHTML(i, p, os, cw, compact, cmp5) {
-  const n = compact ? 0 : Math.min(p.n, 14), fw = cw * 1.5, cwd = cw * .46, sp = n > 1 ? Math.min(cw * .18, (fw - cwd) / (n - 1)) : 0; let f = '';
-  for (let j = 0; j < n; j++) { const e = p.b ? card(p.b[j] || { c: 'w', v: 'W' }, os) : back(); e.style.left = ((fw - cwd) / 2 + (j - (n - 1) / 2) * sp) + 'px'; e.style.transform = 'rotate(' + ((j - (n - 1) / 2) * Math.min(6, 40 / Math.max(n, 1))) + 'deg)'; e.style.zIndex = j; f += e.outerHTML; }
-  return '<div class="opp' + (compact ? ' cmp' : '') + (cmp5 ? ' cmp5' : '') + '" id="op' + i + '" data-i="' + i + '">' + (compact ? '' : '<div class="fan" style="width:' + fw + 'px">' + f + '</div>') + '<div class="nm">' + esc(p.av) + ' <span class="t">' + esc(p.name) + '</span> <small>(' + p.n + ')</small></div><div class="tb"></div></div>';
+  const phone = innerWidth < 640, ocw = cw * (phone ? .44 : .62), n = compact ? 0 : Math.min(p.n, 14);
+  const sp0 = ocw * (phone ? .36 : .42), fw = n ? Math.min(ocw + (n - 1) * sp0, cw * (phone ? 1.5 : 2.8)) : 0, sp = n > 1 ? (fw - ocw) / (n - 1) : 0; let f = '';
+  for (let j = 0; j < n; j++) { const e = p.b ? card(p.b[j] || { c: 'w', v: 'W' }, os) : back(); e.style.left = (j * sp) + 'px'; e.style.zIndex = j; f += e.outerHTML; }
+  const pw = Math.max(fw, cw * (phone ? .9 : 1.3)) + 20;
+  return '<div class="opp' + (compact ? ' cmp' : '') + (cmp5 ? ' cmp5' : '') + '" id="op' + i + '" data-i="' + i + '"' + (compact ? '' : ' style="width:' + pw + 'px"') + '>' + (compact ? '' : '<div class="fan" style="width:' + fw + 'px;height:' + (ocw * 1.48) + 'px;--cw:' + ocw + 'px">' + f + '</div>') + '<div class="nm">' + esc(p.av) + ' <span class="t">' + esc(p.name) + '</span> <small>(' + p.n + ')</small></div><div class="tb"></div></div>';
 }
 /* Board layout is a CSS grid: opponents (top / left / right) | table | your hand. Nothing is absolutely positioned, so nothing can overlap. */
 function game() {
@@ -368,8 +369,8 @@ function game() {
   document.documentElement.dataset.side = side;
   const fresh = !prev || prev.rid !== g.rid, mine = !spec && g.cur === S.me && !g.over && !g.chal, cw = rect($('draw')).width || 80;
   const list = []; if (spec) for (let i = 0; i < N; i++) list.push(i); else for (let k = 1; k < N; k++) list.push((S.me + k) % N);
-  const wide = innerWidth >= 900, compact = (innerWidth < 640 && list.length >= 3) || (innerWidth < 900 && list.length >= 5), cmp5 = compact && list.length >= 5;
-  const osig = [wide, compact, cmp5, Math.round(cw), side].join() + list.map(i => { const p = S.players[i]; return p.name + '|' + p.av + '|' + p.n + '|' + (p.b || []).map(x => x.c + x.v).join(''); }).join('/');
+  const wide = innerWidth >= 900, compact = innerWidth < 640 && list.length >= 6, cmp5 = compact;
+  const osig = [wide, compact, cmp5, Math.round(cw), side, innerWidth < 640].join() + list.map(i => { const p = S.players[i]; return p.name + '|' + p.av + '|' + p.n + '|' + (p.b || []).map(x => x.c + x.v).join(''); }).join('/');
   if (osig !== prevSig.opps) {
     prevSig.opps = osig; const n = list.length;
     const grp = !wide || n === 1 ? { top: list, left: [], right: [] } : n === 2 ? { top: [], left: [list[0]], right: [list[1]] } : { left: [list[0]], right: [list[n - 1]], top: list.slice(1, n - 1) };
@@ -423,7 +424,6 @@ function game() {
     S.players.forEach((p, i) => { if (p.n === 1 && prev.counts[i] > 1) { Snd.play('uno'); banner('UNO!', '#a82636'); } });
     if (mine && prev.cur !== S.me) Snd.play('turn'); if (g.chal && !prev.chal) Snd.play('alarm');
     if (prev.color !== g.color) { $('dot').classList.remove('rip'); void $('dot').offsetWidth; $('dot').classList.add('rip'); }
-    if (g.msg !== prev.msg) fxMsg(g.msg);
     if (topEl && prev.top !== g.top.c + g.top.v + side && !ST.low) setTimeout(() => burst(topEl, HEX[g.top.c]), 260);
     S.players.forEach((p, i) => { const d = p.n - prev.counts[i]; if (d >= 2) plus(i === S.me ? $('hand') : document.getElementById('op' + i), '+' + d); });
   }
